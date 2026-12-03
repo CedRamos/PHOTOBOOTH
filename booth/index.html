@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Booth</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Gaegu:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<section id="landing">
+  <div>
+    <h1>booth</h1>
+    <p>Take a photo strip with your people. Pick a frame, add stickers, save it.</p>
+    <button class="pri go" id="startBtn">Start</button>
+    <small>Works with your camera, or upload your own photos.</small>
+  </div>
+  <div class="minis" aria-hidden="true"><i></i><i></i><i></i><i></i>us, 2026</div>
+</section>
+<section id="mode" hidden><div class="modewrap"><h2>How are you taking photos?</h2><div class="modes">
+<button class="mcard" id="soloBtn"><b>Solo</b><span>Just you, or two people on one device.</span></button>
+<button class="mcard" id="liveBtn"><b>With someone</b><span>Get a link. Your partner opens it from anywhere and you shoot together.</span></button>
+</div></div></section>
+<header hidden>
+  <h1>booth<button class="home" id="homeBtn">Home</button></h1>
+  <nav class="tabs" aria-label="Steps"><button class="chip" id="tabShoot" aria-pressed="true">1 Take photos</button><button class="chip" id="tabEdit" aria-pressed="false" disabled>2 Edit</button></nav>
+  <p>Take a strip with your people, dress up the frame, save it.</p>
+</header>
+<main hidden data-view="shoot">
+  <section class="card">
+    <div class="livebar v-shoot" id="liveBar" hidden><div id="linkrow"><input type="text" id="link" readonly aria-label="Invite link"><button class="pri" id="copyBtn">Copy link</button></div><p class="hint" id="lstat"></p></div>
+    <div class="stage v-shoot" id="stage">
+      <video id="vid" playsinline muted></video><video id="vid2" playsinline></video>
+      <div class="msg" id="msg">Turn on your camera to start, or add photos from your device.</div>
+      <div id="count"></div><div id="flash"></div>
+    </div>
+    <div class="row v-shoot">
+      <button id="camBtn" class="pri">Turn on camera</button>
+      <button id="snapBtn" disabled>Start photos</button>
+      <button id="upBtn">Add photos</button>
+      <button id="clrBtn">Clear</button>
+      <input id="file" type="file" accept="image/*" multiple hidden>
+    </div>
+    <p class="hint v-shoot" id="status">Pick a timer, then press Start photos. Tap a frame in the strip to retake just that one.</p>
+    <div class="v-edit editbar"><button id="retakeAll">Retake all</button><p class="hint" id="editHint">Tap a photo in the strip to retake just that one.</p></div>
+    <div class="group" style="margin-top:20px"><div class="preview"><canvas id="cv" aria-label="Photo strip preview"></canvas></div></div>
+  </section>
+
+  <aside class="card sidebar">
+    <div class="group g-shoot"><h2>Layout</h2><div class="chips" id="layouts"></div></div>
+    <div class="group g-shoot"><h2>Timer</h2><div class="chips" id="timers"></div></div>
+    <div class="group g-edit"><h2>Frame</h2><div class="chips" id="frames"></div></div>
+    <div class="group g-edit"><h2>Filter</h2><div class="chips" id="filters"></div></div>
+    <div class="group g-edit"><h2>Stickers</h2><div class="chips" id="stickers"></div></div>
+    <div class="group g-edit"><h2>Caption</h2>
+      <input type="text" id="cap" maxlength="28" value="us, 2026" aria-label="Caption">
+      <label class="t"><input type="checkbox" id="date" checked> Show date</label>
+    </div>
+    <button class="pri g-edit" id="dl" style="width:100%">Download strip</button>
+  </aside>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="js/presets.js"></script>
+<script src="js/render.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/live.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
