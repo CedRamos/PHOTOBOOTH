@@ -1,22 +1,31 @@
 // With someone mode: rooms, invite link, PeerJS, photo sync.
 let peer=null,conn=null,role='solo';
 const lst=t=>gp('lstat').textContent=t;
-function mkPeer(){return new Promise((ok,no)=>{if(typeof Peer==='undefined')return no();const p=new Peer();p.on('open',()=>ok(p));p.on('error',no);});}
+function mkPeer(){return new Promise((ok,no)=>{
+  if(typeof Peer==='undefined')return no();
+  const p=new Peer({config:{iceServers:ICE}});
+  p.on('open',()=>ok(p));
+  p.on('error',e=>{no(e);if(e&&e.type==='peer-unavailable')lst('That room is not open. Ask for a new link, and keep the booth tab open on the other phone.');});
+  p.on('disconnected',()=>{try{p.reconnect();}catch(_){}});
+});}
+// Phones pause a tab when you switch apps. Reconnect when you come back.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&peer&&peer.disconnected){try{peer.reconnect();}catch(_){}}});
 async function ensureCam(){if(!stream)await $('camBtn').onclick();return !!stream;}
-function remoteIn(rs){const v=$('vid2');v.srcObject=rs;v.play();lst('Connected. Press Start photos when you are both ready.');}
+function watch(cl){const t=setTimeout(()=>lst('Video is not connecting. Open the link in Chrome or Safari (not inside Messenger), or try both devices on the same Wi-Fi.'),15000);cl.on('stream',()=>clearTimeout(t));}
+function remoteIn(rs){const v=$('vid2');v.muted=true;v.srcObject=rs;v.play().catch(()=>lst('Tap your partner video to start it.'));lst('Connected. Press Start photos when you are both ready.');}
 async function hostRoom(){
   role='host';liveUI(true);show('booth');draw();
   if(!(await ensureCam()))return lst('Allow camera access to start a room.');
   try{peer=await mkPeer();}catch(_){return lst('Could not open a room. Check your connection and try again.');}
   $('link').value=location.href.split('#')[0]+'#join-'+peer.id;
   lst('Send this link to your partner. Waiting for them to join.');
-  peer.on('connection',c=>{conn=c;wire(c);c.on('open',()=>{const cl=peer.call(c.peer,stream);cl.on('stream',remoteIn);sync();});});
+  peer.on('connection',c=>{conn=c;wire(c);c.on('open',()=>{lst('Partner joined. Connecting video...');const cl=peer.call(c.peer,stream);watch(cl);cl.on('stream',remoteIn);sync();});});
 }
 async function joinRoom(hid){
   role='guest';liveUI(true);show('booth');draw();$('link').parentNode.hidden=true;
   if(!(await ensureCam()))return lst('Allow camera access to join.');
   try{peer=await mkPeer();}catch(_){return lst('Could not connect. Check your connection and try again.');}
-  peer.on('call',cl=>{cl.answer(stream);cl.on('stream',remoteIn);});
+  peer.on('call',cl=>{cl.answer(stream);watch(cl);cl.on('stream',remoteIn);});
   conn=peer.connect(hid,{reliable:true});wire(conn);
   conn.on('open',()=>lst('Joined. Waiting for the host to connect video.'));
   conn.on('error',()=>lst('Could not reach that room. Ask for a new link.'));
